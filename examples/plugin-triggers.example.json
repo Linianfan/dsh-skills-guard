@@ -1,0 +1,56 @@
+{
+  "rules": {
+    "minHits": 1
+  },
+  "routes": [
+    {
+      "owner": "mcp:context7",
+      "tools": [
+        "resolve-library-id",
+        "query-docs"
+      ],
+      "keywords": [
+        "最新文档",
+        "api参考",
+        "sdk用法",
+        "react",
+        "nextjs"
+      ],
+      "strong": [
+        "context7"
+      ],
+      "needs": [
+        "文档",
+        "api",
+        "sdk",
+        "用法",
+        "docs",
+        "reference"
+      ]
+    },
+    {
+      "owner": "mcp:playwright",
+      "tools": [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_click"
+      ],
+      "keywords": [
+        "打开网页",
+        "浏览器测试",
+        "点击按钮",
+        "playwright"
+      ],
+      "strong": [
+        "playwright"
+      ],
+      "needs": [
+        "网页",
+        "页面",
+        "浏览器",
+        "url",
+        "browser"
+      ]
+    }
+  ]
+}

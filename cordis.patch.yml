@@ -1,0 +1,5 @@
+# dsh-skills-guard bundle patch
+# Mounts the skill/plugin router and progressive lifecycle guard into DeepSeek Harness.
+- insert:
+    - id: skills-guard
+      name: 'dsh-skills-guard'

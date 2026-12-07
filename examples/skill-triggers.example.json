@@ -1,0 +1,89 @@
+{
+  "rules": {
+    "minScore": 6,
+    "topN": 2,
+    "families": [
+      "testing",
+      "video"
+    ],
+    "routers": [
+      "video-workflow-index"
+    ]
+  },
+  "updated": "2026-12-06",
+  "skills": {
+    "systematic-debugging": {
+      "w": 2,
+      "zh": [
+        "排查报错",
+        "定位根因",
+        "一直报错",
+        "跑不通"
+      ],
+      "en": [
+        "root cause",
+        "stack trace",
+        "systematic debug"
+      ],
+      "needs": [
+        "报错",
+        "失败",
+        "异常",
+        "bug",
+        "debug",
+        "trace",
+        "error",
+        "根因"
+      ],
+      "anti": [
+        "翻译"
+      ]
+    },
+    "proxy-diagnostics": {
+      "w": 2,
+      "zh": [
+        "代理不生效",
+        "下载卡住",
+        "直连超时"
+      ],
+      "en": [
+        "proxy timeout",
+        "connection refused"
+      ],
+      "needs": [
+        "代理",
+        "proxy",
+        "下载",
+        "clone",
+        "curl",
+        "超时"
+      ]
+    },
+    "video-title-motion": {
+      "w": 2,
+      "zh": [
+        "片头动效",
+        "字幕动画"
+      ],
+      "en": [
+        "motion graphics",
+        "title sequence"
+      ],
+      "anti": [
+        "改错别字",
+        "srt错字"
+      ]
+    },
+    "git-merge-helper": {
+      "w": 2,
+      "zh": [
+        "解冲突",
+        "合并冲突"
+      ],
+      "en": [
+        "merge conflict",
+        "rebase conflict"
+      ]
+    }
+  }
+}

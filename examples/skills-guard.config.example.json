@@ -1,0 +1,19 @@
+{
+  "minTools": 3,
+  "maxPending": 20,
+  "stubMinChars": 800,
+  "unloadMode": "turn",
+  "compactMaxBytes": 3600,
+  "pinnedSkills": [],
+  "globalRules": [],
+  "filterMissingSkills": false,
+  "reminderRef": "",
+  "pluginRoutingMapRef": "",
+  "skillHintSuffix": "",
+  "router": {
+    "minScore": 6,
+    "topN": 2,
+    "families": [],
+    "routers": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "dsh-skills-guard",
+  "version": "1.0.0",
+  "description": "High-precision skill & plugin trigger router, progressive compact loader, and dynamic unload lifecycle guard for DeepSeek Harness (dsh).",
+  "type": "module",
+  "license": "MIT",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./route": "./route.js",
+    "./route-plugins": "./route-plugins.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node test/test.mjs",
+    "check": "node --check index.js && node --check route.js && node --check route-plugins.js && node --check install.mjs && node --check lib/config.js && node --check lib/extractor.js && node --check lib/inventory.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis-plugin",
+    "skills",
+    "routing",
+    "token-optimization",
+    "kv-cache"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "route.js",
+    "route-plugins.js",
+    "install.mjs",
+    "lib/",
+    "skills/",
+    "examples/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ]
+}
