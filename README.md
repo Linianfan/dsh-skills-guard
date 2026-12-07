@@ -1,13 +1,21 @@
+<p align="center">
+  <img src="assets/icon-180.png" width="96" height="96" alt="dsh-skills-guard icon" />
+</p>
+
 # dsh-skills-guard
 
-> DeepSeek Harness (`dsh`) 的**高精度技能/插件路由 + 渐进式精简加载 + 动态生命周期卸载**插件与配套 Skill（零外部依赖、ESM、Node.js `>= 20`）。
+> DeepSeek Harness (`dsh`) 的**技能/插件路由 + 渐进式精简加载 + 动态生命周期卸载**插件与配套 Skill（零外部依赖、ESM、Node.js `>= 20`）。
+
+[![CI](https://github.com/Linianfan/dsh-skills-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Linianfan/dsh-skills-guard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Linianfan/dsh-skills-guard)](https://github.com/Linianfan/dsh-skills-guard/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 ---
 
 ## 为什么需要它
 
 1. **防遗忘也防硬凑**：仅靠系统提示里几十上百个技能目录，模型常遗漏专用流程或随意乱选；通过触发词表 + 场景同现门（`needs`）+ 负向排除门（`anti`），仅在高置信度时向模型精确提示 1 条 `[skill-route]` / `[plugin-route]`。
-2. **源头省 Token + 保护 Prompt KV Cache**：传统守卫把 50–80 KB 的长 `SKILL.md` 全量灌入对话再跨轮抹掉；`dsh-skills-guard` 新增 **`skill_load_compact`**，在加载时直接按 UTF-8 字节预算提炼核心规则 + 章节目录（实测大手册体积压缩 **90%+**），并支持 **`unloadMode: "explicit"`** 保护云端 Prompt KV Cache。
+2. **源头省 Token + 保护 Prompt KV Cache**：传统守卫把 50–80 KB 的长 `SKILL.md` 全量灌入对话再跨轮抹掉；`dsh-skills-guard` 新增 **`skill_load_compact`**，在加载时直接按 UTF-8 字节预算提炼核心规则 + 章节目录（长手册体积压缩 **90%+**），并支持 **`unloadMode: "explicit"`** 保护云端 Prompt KV Cache。
 3. **动态作用域卸载与多会话隔离**：提供 `skill_unload`（支持指定名称与 `all: true`）及 `turn` 模式下的自动跨轮替换短桩，按会话独立隔离状态，同时准确追踪 `run_code` 嵌套调用（`tool/ptc-dispatch`）。
 
 ---
@@ -39,6 +47,8 @@ dsh-skills-guard/
 │   └── skills-guard/
 │       └── SKILL.md         # 配套 Agent 行为准则手册
 ├── examples/                # 脱敏示例配置与词表模板
+├── assets/
+│   └── icon-180.png         # 插件市场卡片图标（180×180）
 ├── test/test.mjs            # 独立无状态单元测试与压测
 ├── install.mjs              # 一键安装器（支持 --dry-run / --doctor / --profile）
 └── cordis.patch.yml
@@ -47,6 +57,27 @@ dsh-skills-guard/
 ---
 
 ## 快速安装
+
+### 方式一：通过 DSH CLI / npm 安装（推荐）
+
+```bash
+# 安装插件本体到指定 profile（如 desktop / web）
+dsh plugin --profile desktop add dsh-skills-guard
+
+# 可选：同步安装配套 Skill（skills-guard）与默认配置
+npx -y dsh-skills-guard --skill-only
+```
+
+### 方式二：通过 GitHub Release `.tgz` 安装
+
+前往 [GitHub Releases](https://github.com/Linianfan/dsh-skills-guard/releases) 下载 `dsh-skills-guard-<version>.tgz` 后解压运行 `install.mjs`，或直接安装打包 tarball：
+
+```bash
+npm install -g https://github.com/Linianfan/dsh-skills-guard/releases/download/v1.0.0/dsh-skills-guard-1.0.0.tgz
+dsh-skills-guard --profile desktop
+```
+
+### 方式三：源码安装
 
 ```bash
 git clone https://github.com/Linianfan/dsh-skills-guard.git

@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm run check
+      - run: npm test
+
+      - name: Pack tarball & SHA256SUMS
+        run: |
+          mkdir -p dist
+          TGZ=$(npm pack --pack-destination dist)
+          (cd dist && sha256sum "$TGZ" > SHA256SUMS.txt)
+          ls -la dist
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.tgz dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" dist/*.tgz dist/SHA256SUMS.txt \
+              --title "$TAG" \
+              --generate-notes
+          fi
+
+      - name: Publish to npm (when NPM_TOKEN is set)
+        if: env.NODE_AUTH_TOKEN != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public

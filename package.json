@@ -1,10 +1,21 @@
 {
   "name": "dsh-skills-guard",
   "version": "1.0.0",
-  "description": "High-precision skill & plugin trigger router, progressive compact loader, and dynamic unload lifecycle guard for DeepSeek Harness (dsh).",
+  "description": "Skill and plugin trigger router, progressive compact loader, and dynamic unload lifecycle guard for DeepSeek Harness (dsh).",
   "type": "module",
   "license": "MIT",
   "main": "index.js",
+  "bin": {
+    "dsh-skills-guard": "./install.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Linianfan/dsh-skills-guard.git"
+  },
+  "homepage": "https://github.com/Linianfan/dsh-skills-guard#readme",
+  "bugs": {
+    "url": "https://github.com/Linianfan/dsh-skills-guard/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./route": "./route.js",
@@ -22,6 +33,7 @@
   "keywords": [
     "deepseek-harness",
     "dsh",
+    "dsh-plugin",
     "cordis-plugin",
     "skills",
     "routing",
@@ -41,6 +53,7 @@
     "lib/",
     "skills/",
     "examples/",
+    "assets/",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
