@@ -1,5 +1,5 @@
 /**
- * dsh-skills-guard (v1.0.0) — High-precision skill/plugin router + progressive loader & unload lifecycle guard
+ * dsh-skills-guard (v1.0.1) — High-precision skill/plugin router + progressive loader & unload lifecycle guard
  *
  * Capabilities:
  *  1) Pre-turn routing: high-precision skill & plugin hints (never forces on ambiguous turns).
@@ -101,7 +101,7 @@ export function apply(ctx, pluginOpts = {}) {
     const slot = (sid) => {
       let s = live.get(sid);
       if (!s) {
-        s = { turn: -1, tools: 0, skills: 0, lastText: '', userText: '', userTurn: -1, hintedTurn: -1 };
+        s = { turn: -1, tools: 0, skills: 0, lastText: '', inputs: [], claimed: false };
         live.set(sid, s);
       }
       return s;
@@ -114,10 +114,22 @@ export function apply(ctx, pluginOpts = {}) {
     const pushPending = (sid, text, maxPending) => {
       const q = pending.get(sid) || [];
       q.push(text);
-      while (q.length > maxPending) q.shift();
+      const limit = Number.isInteger(maxPending) && maxPending >= 0 ? maxPending : 20;
+      if (q.length > limit) q.splice(0, q.length - limit);
       pending.set(sid, q);
     };
     const isSkillLoadCall = (toolName) => toolName === SKILL_TOOL || toolName === COMPACT_TOOL;
+
+    // dsh assembles the request before admitting user/message to the session log.
+    const onClaim = ({ agent, message, turn } = {}) => {
+      const sid = sessionIdOf(agent?.session);
+      if (!sid || !message || (message.source?.kind && message.source.kind !== 'user')) return;
+      const s = slot(sid);
+      if (s.turn !== -1 && turn != null && turn !== s.turn) return;
+      s.claimed = true;
+      const text = textOf(message);
+      if (text) s.inputs.push(text);
+    };
 
     const onSessionEvent = (session, event) => {
       try {
@@ -129,6 +141,7 @@ export function apply(ctx, pluginOpts = {}) {
           const s = slot(sid);
           s.turn = typeof d.turn === 'number' ? d.turn : s.turn + 1;
           s.tools = 0; s.skills = 0; s.lastText = '';
+          s.inputs.length = 0; s.claimed = false;
           return;
         }
         if (type === 'user/message' || type === 'assistant/message' || type === 'message') {
@@ -138,11 +151,8 @@ export function apply(ctx, pluginOpts = {}) {
           const txt = textOf(msg);
           if (txt) {
             if (role === 'user' || type === 'user/message') {
-              const clean = cleanUserText(txt, pluginOpts);
-              if (clean) {
-                s.userText = clean;
-                s.userTurn = s.turn;
-              }
+              const kind = msg?.source?.kind ?? d.source?.kind;
+              if (!s.claimed && (!kind || kind === 'user')) s.inputs.push(txt);
             } else {
               s.lastText = txt;
             }
@@ -185,6 +195,7 @@ export function apply(ctx, pluginOpts = {}) {
         if (type === 'turn/end' || type === 'turn/abort') {
           const cfg = cfgOf();
           const s = slot(sid);
+          s.inputs.length = 0;
           const decl = declOf(s.lastText);
           if (s.tools >= cfg.minTools && s.skills === 0 && !decl) {
             const ref = cfg.reminderRef ? `（${cfg.reminderRef}）` : '';
@@ -217,18 +228,25 @@ export function apply(ctx, pluginOpts = {}) {
             }
           } catch {}
 
-          try {
-            const s = slot(sid);
-            if (s.userText && s.hintedTurn !== s.userTurn) {
-              const hint = routeHint(s.userText, { ...pluginOpts, config: cfg });
-              const pHint = routePluginHint(s.userText, { ...pluginOpts, config: cfg });
-              if (assembly && Array.isArray(assembly.contexts)) {
-                if (hint) assembly.contexts.push({ name: 'skill-route', text: hint });
-                if (pHint) assembly.contexts.push({ name: 'plugin-route', text: pHint });
+          const s = slot(sid);
+          if (s.inputs.length && Array.isArray(assembly?.contexts)) {
+            const text = cleanUserText(s.inputs.join('\n'), { config: cfg });
+            s.inputs.length = 0;
+            if (text) {
+              const routes = [
+                ['skill-route', routeHint, pluginOpts.skillTablePath],
+                ['plugin-route', routePluginHint, pluginOpts.pluginTablePath],
+              ];
+              for (const [name, match, tablePath] of routes) {
+                try {
+                  const hint = match(text, { ...pluginOpts, tablePath: tablePath ?? pluginOpts.tablePath, config: cfg });
+                  if (hint) assembly.contexts.push({ name, text: hint, interpolate: false });
+                } catch (err) {
+                  ctx.logger?.warn?.('skills-guard: ' + name + ' skipped: ' + err.name);
+                }
               }
-              if (hint || pHint) s.hintedTurn = s.userTurn;
             }
-          } catch {}
+          }
 
           const q = pending.get(sid);
           if (q && q.length) {
@@ -291,6 +309,7 @@ export function apply(ctx, pluginOpts = {}) {
     };
 
     ctx.on('session/event', onSessionEvent);
+    ctx.on('agent/inbox/claimed', onClaim);
     ctx.on('system-prompt/assemble', onAssemble);
     ctx.on('agent/pre-step', onPreStep);
 
@@ -454,7 +473,7 @@ export function apply(ctx, pluginOpts = {}) {
     registerToolSafe(LOAD_COMPACT_TOOL);
     registerToolSafe(SEARCH_SKILL_TOOL);
 
-    try { ctx.logger?.info?.('dsh-skills-guard v1.0.0 ready'); } catch {}
+    try { ctx.logger?.info?.('dsh-skills-guard v1.0.1 ready'); } catch {}
   } catch (err) {
     try { ctx.logger?.warn?.('dsh-skills-guard apply skipped: ' + (err?.message || String(err))); } catch {}
   }

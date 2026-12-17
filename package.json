@@ -1,6 +1,6 @@
 {
   "name": "dsh-skills-guard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Skill and plugin trigger router, progressive compact loader, and dynamic unload lifecycle guard for DeepSeek Harness (dsh).",
   "type": "module",
   "license": "MIT",
@@ -24,8 +24,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node test/test.mjs",
-    "check": "node --check index.js && node --check route.js && node --check route-plugins.js && node --check install.mjs && node --check lib/config.js && node --check lib/extractor.js && node --check lib/inventory.js"
+    "test": "node test/test.mjs && node test/routing.mjs",
+    "check": "node --check index.js && node --check route.js && node --check route-plugins.js && node --check install.mjs && node --check lib/config.js && node --check lib/extractor.js && node --check lib/inventory.js && node --check lib/routing.js"
   },
   "engines": {
     "node": ">=20"

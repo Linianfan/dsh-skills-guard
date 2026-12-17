@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.dirname(__filename);
 
 function usage() {
-  console.log(`dsh-skills-guard v1.0.0 installer
+  console.log(`dsh-skills-guard v1.0.1 installer
 
 Usage:
   node install.mjs [options]

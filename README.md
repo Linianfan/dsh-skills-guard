@@ -12,6 +12,13 @@
 
 ---
 
+## 1.0.1 路由修复
+
+- 在宿主发出 `agent/inbox/claimed` 时读取用户输入，让首个请求就能带上路由提示。兼容只提供 `user/message` 的宿主，实际注入时机取决于宿主事件顺序。
+- 过滤系统上下文和已注入的提示，按会话处理新消息。多个参考页指向同一技能时合并展示，保留参考路径。
+- 复用已编译的触发词和匹配规则。词表更新时重新加载，读取失败时沿用该路径缓存的有效版本。没有可用缓存时跳过对应路由。
+- 使用源码版升级时，在仓库目录执行 `git pull --ff-only` 和 `node install.mjs --profile desktop`，然后重启 dsh。安装器保留已有配置和触发词表。
+
 ## 为什么需要它
 
 1. **防遗忘也防硬凑**：仅靠系统提示里几十上百个技能目录，模型常遗漏专用流程或随意乱选；通过触发词表 + 场景同现门（`needs`）+ 负向排除门（`anti`），仅在高置信度时向模型精确提示 1 条 `[skill-route]` / `[plugin-route]`。
@@ -22,7 +29,7 @@
 
 ## 与旧版 v0.4 架构对比
 
-| 维度 | v0.4.x | v1.0.0（本仓库） |
+| 维度 | v0.4.x | v1.0.1（本仓库） |
 |---|---|---|
 | 加载粒度 | 依赖宿主整本读入 | **`skill_load_compact`**（`compact` / `section` / `ref` / `full`），源头压进 `<= 3.6 KB` |
 | 未知技能检索 | 无 | **`skill_search`** 关键词匹配本地 `~/.dsh/skills` 与 `~/.agents/skills` |
@@ -40,6 +47,7 @@ dsh-skills-guard/
 ├── route.js                 # 技能触发词路由器
 ├── route-plugins.js         # 插件/MCP 触发词路由器
 ├── lib/
+│   ├── routing.js           # 两套路由共用的词表缓存、文本归一化和匹配规则
 │   ├── config.js            # ~/.dsh/skills-guard.config.json mtime 缓存加载器
 │   ├── extractor.js         # Markdown 分段提炼、字节预算裁剪、路径穿越拦截
 │   └── inventory.js         # ~/.dsh/skills 与 ~/.agents/skills 目录扫描与检索
@@ -49,7 +57,7 @@ dsh-skills-guard/
 ├── examples/                # 脱敏示例配置与词表模板
 ├── assets/
 │   └── icon-180.png         # 插件市场卡片图标（180×180）
-├── test/test.mjs            # 独立无状态单元测试与压测
+├── test/                    # 独立运行的路由、生命周期和性能测试
 ├── install.mjs              # 一键安装器（支持 --dry-run / --doctor / --profile）
 └── cordis.patch.yml
 ```
@@ -57,6 +65,8 @@ dsh-skills-guard/
 ---
 
 ## 快速安装
+
+要使用主分支的最新修复，请选择方式三。npm 和 GitHub Releases 的版本以各自的发布记录为准。
 
 ### 方式一：通过 DSH CLI / npm 安装（推荐）
 
@@ -70,10 +80,10 @@ npx -y dsh-skills-guard --skill-only
 
 ### 方式二：通过 GitHub Release `.tgz` 安装
 
-前往 [GitHub Releases](https://github.com/Linianfan/dsh-skills-guard/releases) 下载 `dsh-skills-guard-<version>.tgz` 后解压运行 `install.mjs`，或直接安装打包 tarball：
+前往 [GitHub Releases](https://github.com/Linianfan/dsh-skills-guard/releases) 下载 `dsh-skills-guard-<version>.tgz` 后解压运行 `install.mjs`，也可以将下面的文件名换成下载包的实际名称，直接安装。
 
 ```bash
-npm install -g https://github.com/Linianfan/dsh-skills-guard/releases/download/v1.0.0/dsh-skills-guard-1.0.0.tgz
+npm install -g "./dsh-skills-guard-<version>.tgz"
 dsh-skills-guard --profile desktop
 ```
 

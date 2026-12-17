@@ -147,7 +147,8 @@ function makeHarness(configPath) {
   };
   apply(ctx, {
     configPath,
-    tablePath: SKILL_TRIG,
+    skillTablePath: SKILL_TRIG,
+    pluginTablePath: PLUG_TRIG,
     skillDirs: [SKILL_DIR],
   });
   return { handlers, tools };
